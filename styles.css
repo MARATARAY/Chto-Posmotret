@@ -194,3 +194,20 @@ html,body{overflow-x:hidden}.page-shell{position:relative;z-index:1}.seasonal-la
 #year,#duration{-moz-appearance:textfield;appearance:textfield}
 #year::-webkit-inner-spin-button,#year::-webkit-outer-spin-button,
 #duration::-webkit-inner-spin-button,#duration::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+
+/* About the project: burgundy panel with gold accents. */
+.about-project{margin-top:36px;padding:28px;border:1px solid #bd945b;border-radius:16px;background:#2d101de8;color:#fff0df;min-width:0}
+.about-project .section-number{color:#e6c48e}
+.about-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:20px}
+.about-description,.about-preview{min-width:0}
+.about-description p{margin:0;line-height:1.8;font-size:14px}
+.about-features{padding-left:20px;margin:18px 0;color:#ead0c3;font-size:14px;line-height:1.7}
+.about-features li+li{margin-top:10px}
+.about-features li::marker{color:#e6c48e}
+.about-repository{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:44px;max-width:100%;padding:10px 14px;border:1px solid #bd945b;border-radius:7px;background:#42192a;color:#f2d3a0;font-size:14px;text-decoration:none;overflow-wrap:anywhere}
+.about-repository:hover{background:#61263c}
+.about-repository:focus-visible{outline-color:#f2d3a0}
+.about-preview{margin:0}
+.about-preview img{display:block;width:100%;height:auto;border:1px solid #bd945b;border-radius:8px}
+.about-preview figcaption{margin-top:10px;color:#d5b3bd;font-size:12px;line-height:1.6}
+@media(max-width:600px){.about-project{padding:18px 14px}.about-layout{grid-template-columns:minmax(0,1fr);gap:24px}.about-repository{width:100%}}
