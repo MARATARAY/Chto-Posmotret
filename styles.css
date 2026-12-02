@@ -189,3 +189,8 @@ html,body{overflow-x:hidden}.page-shell{position:relative;z-index:1}.seasonal-la
 .intro>.site-tagline{max-width:min(440px,calc(100% - 400px));font-size:16px;line-height:1.6;word-break:normal;overflow-wrap:normal;hyphens:none}
 @media(min-width:601px) and (max-width:1000px){.intro>.site-tagline{max-width:calc(100% - 300px)}}
 @media(max-width:600px){.intro h1{font-size:clamp(30px,10vw,39px);letter-spacing:-1.2px}.intro>.site-tagline{max-width:100%}}
+
+/* Сохраняем прежний вид числовых полей без стрелок. */
+#year,#duration{-moz-appearance:textfield;appearance:textfield}
+#year::-webkit-inner-spin-button,#year::-webkit-outer-spin-button,
+#duration::-webkit-inner-spin-button,#duration::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}

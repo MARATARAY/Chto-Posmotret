@@ -310,6 +310,7 @@
       const posterMatch = entry.category === 'Фильм' && localPoster
         && (entry.year === undefined || entry.year === null || entry.year === '' || String(entry.year) === localPoster.year);
       const poster = card.querySelector('.entry-poster');
+      poster.alt = 'Постер: ' + entry.title;
       const art = card.querySelector('.entry-art');
       const hasSavedPoster = Object.hasOwn(entry, 'posterUrl');
       const posterSrc = hasSavedPoster ? window.KadrMovieAPI.safePosterURL(entry.posterUrl)
