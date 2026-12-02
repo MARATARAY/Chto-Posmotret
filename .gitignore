@@ -1,4 +1,21 @@
+# Локальное окружение; публикуется только пустой шаблон.
 .env
 .env.*
-.vercel/
+!.env.example
+.envrc
+
+# Локальные настройки API; пример остаётся доступен для Git.
 local-api-config.js
+local-api-config.*.js
+!local-api-config.example.js
+
+# Закрытые ключи и локальные каталоги секретов.
+*.pem
+*.key
+*.p12
+*.pfx
+.secrets/
+secrets/
+
+# Локальные настройки развёртывания.
+.vercel/
