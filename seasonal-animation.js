@@ -42,6 +42,7 @@
         }
         lastSeason = season; lastCount = count;
       }
+      if (enabled) layer.setAttribute('aria-hidden', 'true');
       layer.hidden = !enabled;
       layer.classList.toggle('is-paused', !enabled || document.hidden);
       toggle.textContent = enabled ? 'Анимация: Вкл' : 'Анимация: Выкл';
