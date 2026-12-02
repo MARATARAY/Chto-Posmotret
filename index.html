@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="styles.css" />
     <script src="monthly-summary.js" defer></script>
     <script src="movie-api.js" defer></script>
+    <script src="collection-backup.js" defer></script>
     <script src="app.js" defer></script>
     <script src="seasonal-animation.js" defer></script>
     <script src="online-search.js" defer></script>
@@ -111,6 +112,22 @@
 
         <section class="collection" aria-labelledby="collection-title">
           <div class="section-heading collection-heading"><span class="section-number">02</span><h2 id="collection-title">Моя коллекция</h2><span class="found-count" role="status" aria-live="polite" aria-atomic="true">Найдено: <span id="total-count">0</span></span><span class="sort-note">Сначала новые <span aria-hidden="true">↓</span></span></div>
+          <div class="backup-actions" role="group" aria-label="Резервная копия коллекции">
+            <button id="export-json" class="view-button" type="button">Экспортировать JSON</button>
+            <button id="import-json" class="view-button" type="button">Импортировать JSON</button>
+            <label for="import-json-file" class="sr-only">Файл резервной копии JSON</label>
+            <input id="import-json-file" type="file" accept=".json" hidden />
+          </div>
+          <p id="backup-message" class="backup-message" role="status" aria-live="polite" aria-atomic="true"></p>
+          <dialog id="import-dialog" class="backup-dialog" aria-labelledby="import-dialog-title" aria-describedby="import-warning import-preview">
+            <h3 id="import-dialog-title">Заменить коллекцию?</h3>
+            <p id="import-preview"></p>
+            <p id="import-warning">Текущая коллекция будет заменена. Сначала экспортируйте её, если хотите сохранить.</p>
+            <div class="backup-actions">
+              <button id="cancel-import" class="view-button" type="button" autofocus>Отмена</button>
+              <button id="confirm-import" class="view-button" type="button">Заменить коллекцию</button>
+            </div>
+          </dialog>
           <div class="collection-views" id="collection-views" role="group" aria-label="Раздел коллекции">
             <button type="button" class="view-button active" data-view="catalog" aria-pressed="true">Каталог</button>
             <button type="button" class="view-button" data-view="favorites" aria-pressed="false">Избранное</button>

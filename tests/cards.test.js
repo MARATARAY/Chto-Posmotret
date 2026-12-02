@@ -16,6 +16,8 @@ function boot(rawFavorites, options = {}) {
     closest(s) {return s.split(', ').includes(this.kind) || (s==='button[data-view]' && this.dataset.view) || (s==='button[data-category]' && this.dataset.category) ? this : this.parent?.closest(s);}
     focus() {document.activeElement=this;}
     select() {this.selected=true;}
+    showModal() {this.open=true;}
+    close() {this.open=false;}
     submit() { if(options.failPost)throw Error('blocked'); document.posts.push({method:this.method,action:this.action,target:this.target,charset:this.acceptCharset,enctype:this.enctype,rel:this.attrs.rel,parent:this.parent,fields:this.children.map(input=>({name:input.name,value:input.value,type:input.type}))}); }
     remove() { if(this.parent)this.parent.children=this.parent.children.filter(item=>item!==this);this.parent=null; }
     click() {this.handlers.click?.({target:this});}
@@ -32,12 +34,12 @@ function boot(rawFavorites, options = {}) {
   const entries=[['a','Одинаковое имя','Фильм'],['b','Одинаковое имя','Сериал'],['c','Мультфильм','Мультфильм']].map(([id,title,category],i)=>({id,title,category,status:'planned',rating:8,comment:'text',createdAt:1000-i}));
   const store=new Map([['kadr.watchlist.v1',JSON.stringify(options.entries || entries)],['kadr.favorites.v1',rawFavorites ?? '[]'],['unrelated','keep']]);
   if (options.fresh) store.delete('kadr.watchlist.v1');
-  const events={};const localStorage={getItem(k){if(options.blockRead)throw Error('denied');return store.get(k)??null;},setItem(k,v){if(options.blockWrite)throw Error('quota');store.set(k,v);}};
+  const events={};const localStorage={getItem(k){if(options.blockRead)throw Error('denied');return store.get(k)??null;},setItem(k,v){if(options.blockWrite || options.failKey === k)throw Error('quota');store.set(k,v);},removeItem(k){store.delete(k);}};
   let sequence=0;
   const form=document.querySelector('#title-form');
   form.reset=function(){this.handlers.reset?.();this.values={};for(const id of ['movie-query','year','duration'])document.querySelector('#'+id).value='';document.querySelector('#category').value='Фильм';this.resets=(this.resets||0)+1;};
   const FormData=class {constructor(form){this.values=form.values||{};}get(key){return this.values[key==='movieQuery'?'title':key]??null;}};
-  vm.runInNewContext(source,{document,localStorage,FormData,window:{KadrMovieAPI:movieAPI,KadrOnlineSearch:options.onlineSearch,KadrMonthly:options.monthly || monthly,navigator:options.navigator,matchMedia(){return {matches:false,addEventListener(){}};},addEventListener(k,f){events[k]=f;}},Intl,Date,Set,JSON,Number,Math,globalThis:{crypto:{randomUUID(){return 'new-'+(++sequence);}}}});
+  vm.runInNewContext(source,{document,localStorage,FormData,Blob,URL:{createObjectURL(blob){document.downloadBlob=blob;return 'blob:test';},revokeObjectURL(){}},setTimeout:fn=>fn(),window:{KadrBackup:require('../collection-backup.js'),KadrMovieAPI:movieAPI,KadrOnlineSearch:options.onlineSearch,KadrMonthly:options.monthly || monthly,navigator:options.navigator,matchMedia(){return {matches:false,addEventListener(){}};},addEventListener(k,f){events[k]=f;}},Intl,Date,Set,JSON,Number,Math,globalThis:{crypto:{randomUUID(){return 'new-'+(++sequence);}}}});
   return {ids,views,cats,store,document,events,options,entries,list:ids['#collection-list'],favorite(i){this.list.children[i].querySelector('.entry-favorite').click();},view(v){ids['#collection-views'].handlers.click({target:views.find(e=>e.dataset.view===v)});},category(c){ids['#category-filters'].handlers.click({target:cats.find(e=>e.dataset.category===c)});},search(q){ids['#catalog-search'].value=q;ids['#catalog-search'].handlers.input();},count(){return ids['#total-count'].textContent;},submit(values){form.values=values;for(const [key,id] of Object.entries({title:'movie-query',category:'category',year:'year',duration:'duration'}))document.querySelector('#'+id).value=String(values[key]??'');form.handlers.submit({preventDefault(){}});},saved(){return JSON.parse(store.get('kadr.watchlist.v1'));}};
 }
 // Watch only reveals fixed links; it must not validate or submit the add form.
@@ -288,3 +290,5 @@ for(const posterUrl of [null,'javascript:alert(1)','http://images.example/x.jpg'
 const manualPoster=boot();manualPoster.submit({...valid,title:'Матрица',year:'1999'});assert.equal(manualPoster.saved()[0].posterUrl,null);assert.equal(manualPoster.list.children[0].querySelector('.entry-poster').hidden,true);
 const failedPosterSave=boot(null,{blockWrite:true,onlineSearch:{getMetadata:()=>({posterUrl:apiPicture})}});const failedPosterBefore=failedPosterSave.store.get('kadr.watchlist.v1');failedPosterSave.submit(valid);assert.equal(failedPosterSave.store.get('kadr.watchlist.v1'),failedPosterBefore);assert.equal(failedPosterSave.ids['#title-form'].resets,undefined);
 console.log('PASS: API poster save/reload/favorites/delete/undo, safe URLs, explicit null versus legacy local posters, image errors and storage failure.');
+
+module.exports = { boot };

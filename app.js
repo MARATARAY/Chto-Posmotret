@@ -31,6 +31,8 @@
   };
   const STORAGE_KEY = 'kadr.watchlist.v1';
   const FAVORITES_KEY = 'kadr.favorites.v1';
+  const backup = window.KadrBackup;
+  let recoveryBlocked = false;
   const favoritesMessage = document.querySelector('#favorites-message');
   const searchInput = document.querySelector('#catalog-search');
   let favoriteIds = new Set();
@@ -138,6 +140,14 @@
   }
 
   try {
+    backup.recover(localStorage);
+  } catch {
+    recoveryBlocked = true;
+    document.querySelector('#backup-message').textContent = 'Не удалось восстановить коллекцию. Проверьте хранилище браузера и обновите страницу';
+  }
+
+  try {
+    if (recoveryBlocked) throw Error('Recovery pending');
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw === null) {
       // Seed only a new catalog; an explicitly saved empty list stays empty.
@@ -171,6 +181,9 @@
 
   function persist(nextEntries = entries, errorText = 'Не удалось сохранить список в браузере. Попробуйте ещё раз.') {
     try {
+      backup.assertReady(localStorage);
+      if (recoveryBlocked) throw Error('Recovery pending');
+      cancelPendingImport();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(nextEntries));
       entries = nextEntries;
       storageAvailable = true;
@@ -197,6 +210,7 @@
   }
 
   try {
+    if (recoveryBlocked) throw Error('Recovery pending');
     favoriteIds = parseFavorites(localStorage.getItem(FAVORITES_KEY));
   } catch {
     favoritesWarning();
@@ -204,12 +218,134 @@
 
   function persistFavorites() {
     try {
+      backup.assertReady(localStorage);
+      if (recoveryBlocked) throw Error('Recovery pending');
+      cancelPendingImport();
       localStorage.setItem(FAVORITES_KEY, JSON.stringify([...favoriteIds]));
       favoritesMessage.hidden = true;
     } catch {
       favoritesWarning();
     }
   }
+
+  const exportButton = document.querySelector('#export-json');
+  const importButton = document.querySelector('#import-json');
+  const importFile = document.querySelector('#import-json-file');
+  const importDialog = document.querySelector('#import-dialog');
+  const backupMessage = document.querySelector('#backup-message');
+  let pendingImport = null;
+  let importBusy = false;
+  let importVersion = 0;
+  function backupNotice(text, error = false) {
+    backupMessage.textContent = text;
+    backupMessage.classList.toggle('error', error);
+  }
+  function finishImport() {
+    pendingImport = null;
+    importBusy = false;
+    importButton.disabled = false;
+    importFile.value = '';
+    if (importDialog.open) importDialog.close();
+    importButton.focus();
+  }
+  function cancelPendingImport() {
+    if (!pendingImport && !importBusy) return;
+    importVersion++;
+    finishImport();
+    backupNotice('Коллекция изменилась. Выберите файл повторно', true);
+  }
+  const memorySnapshot = () => JSON.stringify([entries, [...favoriteIds]]);
+  exportButton.addEventListener('click', () => {
+    let url;
+    try {
+      if (recoveryBlocked) throw Error('Сначала восстановите хранилище и обновите страницу');
+      backup.assertReady(localStorage);
+      const content = JSON.stringify(backup.create(entries, favoriteIds), null, 2);
+      const blob = new Blob([content], { type: 'application/json;charset=utf-8' });
+      if (blob.size > backup.maxBytes) throw Error('Резервная копия превышает 10 МиБ');
+      url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `kinomanyak-backup-${monthly.today()}.json`;
+      document.body.append(link);
+      link.click(); link.remove();
+      backupNotice('Файл резервной копии подготовлен для скачивания');
+    } catch (error) {
+      backupNotice(`Не удалось экспортировать JSON. ${error.message}`, true);
+    } finally {
+      if (url) setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+  });
+  importButton.addEventListener('click', () => {
+    if (importBusy) return;
+    importFile.value = '';
+    importFile.click();
+  });
+  importFile.addEventListener('cancel', () => importButton.focus());
+  importFile.addEventListener('change', async () => {
+    const file = importFile.files?.[0];
+    if (!file || importBusy) return;
+    const version = ++importVersion;
+    importBusy = true;
+    importButton.disabled = true;
+    backupNotice('Проверяем файл…');
+    try {
+      if (file.size > backup.maxBytes) throw Error('Файл больше 10 МиБ');
+      if (!/\.json$/i.test(file.name)) throw Error('Выберите файл .json');
+      if (recoveryBlocked) throw Error('Сначала восстановите хранилище и обновите страницу');
+      backup.assertReady(localStorage);
+      const stored = backup.snapshot(localStorage);
+      const memory = memorySnapshot();
+      // Probe availability without changing collection or preference keys.
+      const probe = `kadr.backup-probe.${Date.now()}-${Math.random()}`;
+      try { localStorage.setItem(probe, '1'); } finally { localStorage.removeItem(probe); }
+      const text = await file.text();
+      if (version !== importVersion) return;
+      let parsed;
+      try { parsed = JSON.parse(text.replace(/^\uFEFF/, '')); } catch { throw Error('Файл содержит повреждённый JSON'); }
+      const data = backup.validate(parsed);
+      if (memory !== memorySnapshot() || JSON.stringify(stored) !== JSON.stringify(backup.snapshot(localStorage))) {
+        throw Error('Коллекция изменилась. Выберите файл повторно');
+      }
+      pendingImport = { data, stored, memory };
+      document.querySelector('#import-preview').textContent = `Карточек: ${data.entries.length}. В избранном: ${data.favoriteIds.length}.`;
+      importDialog.showModal();
+      document.querySelector('#cancel-import').focus();
+      backupNotice('Файл проверен. Подтвердите замену коллекции');
+    } catch (error) {
+      if (version !== importVersion) return;
+      finishImport();
+      backupNotice(`Не удалось импортировать JSON. ${error.message}`, true);
+    }
+  });
+  function dismissImport() {
+    importVersion++;
+    finishImport();
+    backupNotice('Импорт отменён');
+  }
+  document.querySelector('#cancel-import').addEventListener('click', dismissImport);
+  importDialog.addEventListener('cancel', event => { event.preventDefault(); dismissImport(); });
+  document.querySelector('#confirm-import').addEventListener('click', () => {
+    if (!pendingImport) return;
+    const { data, stored, memory } = pendingImport;
+    try {
+      if (memory !== memorySnapshot()) throw Error('Коллекция изменилась. Выберите файл повторно');
+      backup.replace(localStorage, data, stored);
+      entries = data.entries.sort((a, b) => b.createdAt - a.createdAt);
+      favoriteIds = new Set(data.favoriteIds);
+      storageAvailable = true;
+      favoritesMessage.hidden = true;
+      editingId = null; reviewDrafts.clear(); dateDrafts.clear();
+      message.replaceChildren(); message.hidden = true;
+      setView('catalog');
+      resetFilters();
+      finishImport();
+      backupNotice(`Импортировано карточек: ${entries.length}`);
+    } catch (error) {
+      finishImport();
+      backupNotice(error.message, true);
+    }
+  });
 
   function isPersonalRating(value) {
     return Number.isFinite(value) && value >= 1 && value <= 10
@@ -775,19 +911,28 @@
     else document.querySelector('#movie-query').focus();
   });
   window.addEventListener('storage', event => {
-    if (event.key === FAVORITES_KEY || event.key === null) {
-      favoriteIds = parseFavorites(event.key === null ? null : event.newValue);
-      render();
-      if (event.key !== null) return;
-    }
-    if (event.key !== STORAGE_KEY && event.key !== null) return;
+    if (![STORAGE_KEY, FAVORITES_KEY, backup.journalKey, null].includes(event.key)) return;
+    cancelPendingImport();
     try {
-      const saved = JSON.parse(event.newValue || '[]');
+      // Ignore intermediate journalled writes; the commit/removal event reloads both keys.
+      backup.assertReady(localStorage);
+      let [rawEntries, rawFavorites] = backup.snapshot(localStorage);
+      if (event.key === null) { rawEntries = null; rawFavorites = null; }
+      else if (event.key === STORAGE_KEY) rawEntries = event.newValue;
+      else if (event.key === FAVORITES_KEY) rawFavorites = event.newValue;
+      const saved = JSON.parse(rawEntries || '[]');
       if (Array.isArray(saved)) {
         entries = saved.filter(isEntry).sort((a, b) => b.createdAt - a.createdAt);
+        favoriteIds = parseFavorites(rawFavorites);
+        if (event.key === backup.journalKey) {
+          message.replaceChildren();
+          message.hidden = true;
+          editingId = null;
+          reviewDrafts.clear(); dateDrafts.clear();
+        }
         render();
       }
-    } catch { /* Keep the current list if another tab writes invalid data. */ }
+    } catch { /* Keep the consistent in-memory list while another tab imports. */ }
   });
 
   summaryMonth.value = selectedMonth;
