@@ -88,3 +88,102 @@ test('sorting composes with search, category and status without changing other v
   assert.deepEqual(ids(app), []);
   assert.equal(app.ids['#catalog-sort'].value, 'duration');
 });
+
+function filterOut(app) {
+  app.category('Сериал');
+  app.ids['#status-filter'].value = 'watched';
+  app.ids['#status-filter'].handlers.change({ target: { value: 'watched' } });
+  app.search('нет совпадений');
+  sort(app, 'duration');
+}
+function assertReset(app, expected) {
+  assert.deepEqual(ids(app), expected);
+  assert.equal(app.count(), String(expected.length));
+  assert.equal(app.ids['#catalog-search'].value, '');
+  assert.equal(app.ids['#status-filter'].value, 'all');
+  assert.equal(app.ids['#catalog-sort'].value, 'newest');
+  assert.equal(app.ids['#catalog-sort-hint'].hidden, true);
+  assert.deepEqual(app.cats.map(button => button.attrs['aria-pressed']), ['true', 'false', 'false', 'false']);
+}
+
+test('reset clears all catalog settings, keeps draft/data/focus and is repeatable even when empty', () => {
+  for (const entries of [examples, []]) {
+    const app = boot('["a"]', { entries });
+    const before = [...app.store.entries()];
+    app.ids['#movie-query'].value = 'Черновик';
+    filterOut(app);
+    assert.equal(app.count(), '0');
+    app.ids['#reset-catalog-filters'].focus();
+    for (let repeat = 0; repeat < 2; repeat++) {
+      app.ids['#reset-catalog-filters'].click();
+      assertReset(app, entries.length ? ['d', 'c', 'b', 'a'] : []);
+      assert.equal(app.document.activeElement, app.ids['#reset-catalog-filters']);
+      assert.equal(app.ids['#movie-query'].value, 'Черновик');
+      assert.deepEqual([...app.store.entries()], before);
+    }
+  }
+  const app = boot(null, { entries: examples });
+  filterOut(app);
+  app.ids['#first-title-button'].click();
+  assertReset(app, ['d', 'c', 'b', 'a']);
+});
+
+test('successful add resets sorting and filters; failed save preserves them', () => {
+  for (const blockWrite of [false, true]) {
+    const app = boot(null, { entries: examples, blockWrite });
+    filterOut(app);
+    app.view('favorites');
+    app.submit({ title: 'Новый фильм', category: 'Фильм', year: '2024', duration: '120', status: 'planned' });
+    if (blockWrite) {
+      assert.equal(app.ids['#catalog-sort'].value, 'duration');
+      assert.equal(app.ids['#catalog-search'].value, 'нет совпадений');
+      assert.equal(app.views[1].attrs['aria-pressed'], 'true');
+    } else {
+      const addedId = app.saved()[0].id;
+      assertReset(app, [addedId, 'd', 'c', 'b', 'a']);
+      assert.equal(app.views[0].attrs['aria-pressed'], 'true');
+    }
+  }
+});
+
+test('import resets only on confirmation and success, including an empty collection', async () => {
+  const backup = require('../collection-backup.js');
+  const imported = [entry('import-a', 1000, { year: '2024' }), entry('import-b', 2000, { year: '2000' })];
+  for (const entries of [imported, []]) {
+    const app = boot(null, { entries: examples });
+    const data = backup.create(entries, new Set());
+    async function preview() {
+      app.ids['#import-json-file'].files = [{ name: 'copy.json', size: 100, text: async () => JSON.stringify(data) }];
+      await app.ids['#import-json-file'].handlers.change();
+    }
+    filterOut(app); app.view('best');
+    await preview();
+    assert.equal(app.ids['#catalog-sort'].value, 'duration');
+    app.ids['#cancel-import'].click();
+    assert.equal(app.ids['#catalog-sort'].value, 'duration');
+    await preview();
+    app.ids['#confirm-import'].click();
+    assertReset(app, entries.length ? ['import-b', 'import-a'] : []);
+    assert.equal(app.views[0].attrs['aria-pressed'], 'true');
+  }
+});
+
+test('favorite, status, delete/undo, storage updates and view switches keep selected sort', () => {
+  const app = boot(null, { entries: examples });
+  sort(app, 'imdb');
+  app.favorite(0);
+  assert.deepEqual(ids(app), ['b', 'a', 'd', 'c']);
+  app.list.children[0].querySelector('.entry-status').click();
+  assert.equal(app.ids['#catalog-sort'].value, 'imdb');
+  app.list.children[0].querySelector('.delete-button').click();
+  assert.deepEqual(ids(app), ['a', 'd', 'c']);
+  app.ids['#form-message'].children[0].click();
+  assert.deepEqual(ids(app), ['b', 'a', 'd', 'c']);
+  app.events.storage({ key: 'kadr.watchlist.v1', newValue: JSON.stringify(app.saved()) });
+  assert.deepEqual(ids(app), ['b', 'a', 'd', 'c']);
+  app.view('favorites');
+  assert.deepEqual(ids(app), ['b']);
+  app.view('best'); app.view('catalog');
+  assert.equal(app.ids['#catalog-sort'].value, 'imdb');
+  assert.deepEqual(ids(app), ['b', 'a', 'd', 'c']);
+});

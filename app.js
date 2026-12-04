@@ -899,6 +899,7 @@
   function resetFilters() {
     categoryFilter = 'all';
     statusFilter = 'all';
+    catalogSort = 'newest';
     searchQuery = '';
     searchInput.value = '';
     document.querySelector('#status-filter').value = 'all';
@@ -929,6 +930,7 @@
     catalogSort = catalogSortModes.includes(sortInput.value) ? sortInput.value : 'newest';
     render();
   });
+  document.querySelector('#reset-catalog-filters').addEventListener('click', resetFilters);
   function setView(nextView) {
     view = nextView;
     for (const button of document.querySelectorAll('[data-view]')) {
