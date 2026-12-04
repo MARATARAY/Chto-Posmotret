@@ -381,6 +381,7 @@
       && entry.title.toLocaleLowerCase('ru-RU').includes(searchQuery));
     if (view === 'best') visible.sort((a, b) => b.rating - a.rating);
     document.querySelector('#best-description').hidden = view !== 'best';
+    document.querySelector('#catalog-sort-controls').hidden = view !== 'catalog';
     document.querySelector('.sort-note').textContent = view === 'best' ? 'Сначала лучшие' : 'Сначала новые';
     document.querySelector('#total-count').textContent = String(visible.length);
     empty.hidden = visible.length > 0;
