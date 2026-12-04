@@ -46,6 +46,9 @@
   let entries = [];
   let categoryFilter = 'all';
   let statusFilter = 'all';
+  let catalogSort = 'newest';
+  const sortInput = document.querySelector('#catalog-sort');
+  const catalogSortModes = ['newest', 'year', 'kp', 'imdb', 'duration'];
   let storageAvailable = true;
   let editingId = null;
   const reviewDrafts = new Map();
@@ -365,6 +368,40 @@
     return entry.status === 'watched' && isPersonalRating(entry.rating) && entry.rating >= 8;
   }
 
+  function compareAddedDates(a, b) {
+    const valid = value => Number.isFinite(value) && !Number.isNaN(new Date(value).getTime());
+    const hasA = valid(a.createdAt), hasB = valid(b.createdAt);
+    if (hasA !== hasB) return hasA ? -1 : 1;
+    return hasA ? b.createdAt - a.createdAt : 0;
+  }
+
+  function catalogSortValue(entry) {
+    if (catalogSort === 'year') {
+      return /^[1-9]\d{3}$/.test(String(entry.year ?? '')) ? [0, Number(entry.year)] : null;
+    }
+    if (catalogSort === 'kp' || catalogSort === 'imdb') {
+      const value = catalogSort === 'kp' ? entry.kpRating : entry.imdbRating;
+      return Number.isFinite(value) && value >= 0 && value <= 10
+        && Math.abs(value * 10 - Math.round(value * 10)) < 1e-8 ? [0, value] : null;
+    }
+    if (catalogSort === 'duration') {
+      return Number.isInteger(entry.duration) && entry.duration > 0 && entry.duration <= 9999
+        && ['minutes', 'seasons'].includes(entry.durationUnit)
+        ? [entry.durationUnit === 'minutes' ? 0 : 1, entry.duration] : null;
+    }
+    return null;
+  }
+
+  function compareCatalogEntries(a, b) {
+    if (catalogSort === 'newest') return compareAddedDates(a, b);
+    const valueA = catalogSortValue(a), valueB = catalogSortValue(b);
+    if (Boolean(valueA) !== Boolean(valueB)) return valueA ? -1 : 1;
+    if (!valueA) return compareAddedDates(a, b);
+    return valueA[0] - valueB[0]
+      || (catalogSort === 'duration' ? valueA[1] - valueB[1] : valueB[1] - valueA[1])
+      || compareAddedDates(a, b);
+  }
+
   function render() {
     const focusedButton = document.activeElement?.closest('.entry-favorite, .delete-button, .entry-review-toggle, .entry-status, .watched-date-save');
     const focusSelector = ['delete-button', 'entry-review-toggle', 'entry-status', 'watched-date-save']
@@ -379,9 +416,13 @@
       && (categoryFilter === 'all' || entry.category === categoryFilter)
       && (statusFilter === 'all' || entry.status === statusFilter)
       && entry.title.toLocaleLowerCase('ru-RU').includes(searchQuery));
+    if (view === 'catalog') visible.sort(compareCatalogEntries);
     if (view === 'best') visible.sort((a, b) => b.rating - a.rating);
     document.querySelector('#best-description').hidden = view !== 'best';
     document.querySelector('#catalog-sort-controls').hidden = view !== 'catalog';
+    sortInput.value = catalogSort;
+    document.querySelector('#catalog-sort-hint').hidden = catalogSort !== 'duration';
+    document.querySelector('.sort-note').hidden = view === 'catalog';
     document.querySelector('.sort-note').textContent = view === 'best' ? 'Сначала лучшие' : 'Сначала новые';
     document.querySelector('#total-count').textContent = String(visible.length);
     empty.hidden = visible.length > 0;
@@ -882,6 +923,10 @@
   });
   document.querySelector('#status-filter').addEventListener('change', event => {
     statusFilter = event.target.value;
+    render();
+  });
+  sortInput.addEventListener('change', () => {
+    catalogSort = catalogSortModes.includes(sortInput.value) ? sortInput.value : 'newest';
     render();
   });
   function setView(nextView) {

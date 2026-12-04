@@ -217,14 +217,14 @@
           <div id="catalog-sort-controls" class="mt-4 grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-4 max-[600px]:grid-cols-1">
             <div class="grid min-w-0 gap-2">
               <label for="catalog-sort" class="text-label text-on-surface-variant">Сортировка</label>
-              <select id="catalog-sort" aria-describedby="catalog-sort-hint" disabled class="min-h-11 w-full min-w-0 rounded-xs border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed">
+              <select id="catalog-sort" aria-describedby="catalog-sort-hint" class="min-h-11 w-full min-w-0 rounded-xs border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed">
                 <option value="newest" selected>Сначала новые</option>
                 <option value="year">Год: сначала новые</option>
                 <option value="kp">Рейтинг КП: по убыванию</option>
                 <option value="imdb">Рейтинг IMDb: по убыванию</option>
                 <option value="duration">Длительность: по возрастанию</option>
               </select>
-              <p id="catalog-sort-hint" class="text-label text-on-surface-variant wrap-anywhere">По длительности: сначала минуты, затем сезоны.</p>
+              <p id="catalog-sort-hint" hidden class="text-label text-on-surface-variant wrap-anywhere">Сначала минуты, затем сезоны</p>
             </div>
             <button id="reset-catalog-filters" type="button" disabled class="mt-6 min-h-11 min-w-11 max-w-full rounded-sm border border-outline bg-control px-4 py-2 text-body font-medium text-on-secondary-container whitespace-normal wrap-anywhere focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary disabled:cursor-not-allowed enabled:cursor-pointer enabled:hover:bg-control-hover max-[600px]:mt-0 max-[600px]:w-full">Сбросить фильтры</button>
           </div>
