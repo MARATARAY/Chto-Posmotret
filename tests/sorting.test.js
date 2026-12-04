@@ -65,6 +65,40 @@ test('numeric duration groups, invalid values, missing metadata and stable ties'
   }
 });
 
+test('KP and IMDb sort full API precision numerically without changing saved ratings', () => {
+  for (const [mode, field, otherField] of [
+    ['kp', 'kpRating', 'imdbRating'], ['imdb', 'imdbRating', 'kpRating']
+  ]) {
+    const app = boot(null, { entries: [
+      entry('precise-old', 1000, { [field]: 8.723, [otherField]: 10, poiskkinoId: 1 }),
+      entry('precise-new', 2000, { [field]: 8.723, [otherField]: 0, poiskkinoId: 2 }),
+      entry('higher', 500, { [field]: 8.724, [otherField]: 1, poiskkinoId: 3 }),
+      entry('lower', 3000, { [field]: 7.1 }),
+      entry('zero', 4000, { [field]: 0 }),
+      entry('missing', 5000),
+      entry('null', 6000, { [field]: null }),
+      entry('text', 7000, { [field]: '9.9' }),
+      entry('negative', 8000, { [field]: -0.1 }),
+      entry('over', 9000, { [field]: 10.1 })
+    ] });
+    const before = [...app.store.entries()];
+    for (let repeat = 0; repeat < 2; repeat++) {
+      sort(app, mode);
+      assert.deepEqual(ids(app), [
+        'higher', 'precise-new', 'precise-old', 'lower', 'zero',
+        'over', 'negative', 'text', 'null', 'missing'
+      ]);
+      assert.equal(app.count(), '10');
+      for (const card of app.list.children.slice(0, 3)) {
+        const badge = card.querySelector('.entry-source-ratings').children[mode === 'kp' ? 0 : 1];
+        assert.equal(badge.textContent, `${mode === 'kp' ? 'КП' : 'IMDb'}: 8.7`);
+      }
+      assert.deepEqual([...app.store.entries()], before);
+      sort(app, 'newest');
+    }
+  }
+});
+
 test('sorting composes with search, category and status without changing other views', () => {
   const app = boot('["a","b","c"]', { entries: examples.map(e => ({ ...e, status: 'watched', rating: e.id === 'a' ? 9 : 8 })) });
   sort(app, 'imdb');

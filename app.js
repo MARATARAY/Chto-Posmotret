@@ -381,8 +381,7 @@
     }
     if (catalogSort === 'kp' || catalogSort === 'imdb') {
       const value = catalogSort === 'kp' ? entry.kpRating : entry.imdbRating;
-      return Number.isFinite(value) && value >= 0 && value <= 10
-        && Math.abs(value * 10 - Math.round(value * 10)) < 1e-8 ? [0, value] : null;
+      return Number.isFinite(value) && value >= 0 && value <= 10 ? [0, value] : null;
     }
     if (catalogSort === 'duration') {
       return Number.isInteger(entry.duration) && entry.duration > 0 && entry.duration <= 9999
