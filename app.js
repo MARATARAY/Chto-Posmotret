@@ -2,6 +2,15 @@
 (() => {
   'use strict';
 
+  const tips = [
+    'Для уютного вечера выберите знакомый любимый фильм.',
+    'Если времени мало, посмотрите одну серию короткого сериала.',
+    'Посмотри фильм после тяжёлого дня, расслабься!',
+    'Попробуйте сегодня фильм в непривычном жанре.',
+    'Загляните в избранное — там уже ждёт идея на вечер.'
+  ];
+  let tipIndex = 0;
+
   // Показывает приветствие по времени суток и случайный совет дня.
   function showGreeting() {
     const hour = new Date().getHours();
@@ -15,20 +24,23 @@
       greeting = 'Добрый вечер';
     }
 
-    const tips = [
-      'Для уютного вечера выберите знакомый любимый фильм.',
-      'Если времени мало, посмотрите одну серию короткого сериала.',
-      'Посмотри фильм после тяжёлого дня, расслабься!',
-      'Попробуйте сегодня фильм в непривычном жанре.',
-      'Загляните в избранное — там уже ждёт идея на вечер.'
-    ];
-    const tipIndex = Math.floor(Math.random() * tips.length);
+    tipIndex = Math.floor(Math.random() * tips.length);
 
     document.querySelector('#greeting').textContent = greeting;
     document.querySelector('#daily-tip').textContent = 'Совет дня: ' + tips[tipIndex];
   }
 
+  // Показывает следующий совет и возвращается к первому после последнего.
+  function showNextTip() {
+    tipIndex = tipIndex + 1;
+    if (tipIndex >= tips.length) {
+      tipIndex = 0;
+    }
+    document.querySelector('#daily-tip').textContent = 'Совет дня: ' + tips[tipIndex];
+  }
+
   showGreeting();
+  document.querySelector('#next-tip').addEventListener("click", showNextTip);
 
   const cinemaScene = document.querySelector('.cinema-scene');
   const motionToggle = document.querySelector('#motion-toggle');
