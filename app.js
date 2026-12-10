@@ -1,6 +1,8 @@
+// Инициализирует приложение и скрывает его переменные от глобальной области.
 (() => {
   'use strict';
 
+  // Показывает приветствие по времени суток и случайный совет дня.
   function showGreeting() {
     const hour = new Date().getHours();
     let greeting;
@@ -33,6 +35,7 @@
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let motionRunning = !reducedMotion.matches;
 
+  // Обновляет анимацию сцены и подпись кнопки.
   function updateMotion() {
     cinemaScene.classList.toggle('is-paused', !motionRunning);
     cinemaScene.classList.toggle('motion-enabled', motionRunning);
@@ -40,10 +43,12 @@
   }
 
   motionToggle.hidden = false;
+  // Переключает анимацию по нажатию кнопки.
   motionToggle.addEventListener('click', () => {
     motionRunning = !motionRunning;
     updateMotion();
   });
+  // Учитывает изменение системной настройки уменьшения движения.
   reducedMotion.addEventListener('change', () => {
     motionRunning = !reducedMotion.matches;
     updateMotion();
@@ -91,6 +96,7 @@
     kinogoTV: 'https://tv.kinogo.mu/index.php?do=search',
     baskino: 'https://baskino.my/index.php?do=search'
   };
+  // Открывает поиск по названию на выбранной площадке и сообщает об ошибке.
   function sendSiteSearch(provider, name, error) {
     error.textContent = '';
     if (!Object.hasOwn(WATCH_ACTIONS, provider) || !name.trim()) return;
@@ -117,11 +123,13 @@
       temporary?.remove();
     }
   }
+  // Добавляет кнопки площадок для просмотра и ссылку на YouTube.
   function populateWatchPlatforms(host, getName, error) {
     host.replaceChildren();
     for (const [provider, label] of [['kinogo', 'KinoGo (kino-go.bi)'], ['kinogoTV', 'KinoGo TV (tv.kinogo.mu)'], ['baskino', 'Baskino (baskino.my)']]) {
       const button = document.createElement('button');
       button.type = 'button'; button.textContent = label;
+      // Запускает поиск на площадке с текущим названием.
       button.addEventListener('click', () => sendSiteSearch(provider, getName(), error));
       host.append(button);
     }
@@ -135,12 +143,15 @@
   const watchLinks = document.querySelector('#watch-links');
   const watchError = document.querySelector('#watch-error');
   const watchSiteError = document.querySelector('#watch-site-error');
+  // Передаёт площадкам текущее название из поля поиска.
   populateWatchPlatforms(document.querySelector('#watch-platforms'), () => watchTitle.value, watchSiteError);
+  // Скрывает площадки просмотра и очищает сообщения об ошибках.
   function resetWatchLinks() {
     watchLinks.hidden = true;
     watchButton.setAttribute('aria-expanded', 'false');
     watchError.hidden = true; watchError.textContent = ''; watchSiteError.textContent = '';
   }
+  // Показывает площадки для введённого названия и проверяет пустой ввод.
   function updateWatchLinks(showEmptyError = false) {
     resetWatchLinks();
     const name = watchTitle.value.trim();
@@ -155,11 +166,15 @@
     watchLinks.hidden = false;
     watchButton.setAttribute('aria-expanded', 'true');
   }
+  // Открывает площадки по кнопке с проверкой названия.
   watchButton.addEventListener('click', () => updateWatchLinks(true));
+  // Обновляет площадки при вводе названия.
   watchTitle.addEventListener('input', () => updateWatchLinks());
+  // Обновляет площадки после изменения названия.
   watchTitle.addEventListener('change', () => updateWatchLinks());
   form.addEventListener('reset', resetWatchLinks);
 
+  // Проверяет основные поля записи перед загрузкой в каталог.
   function isEntry(entry) {
     return entry && typeof entry.id === 'string' && typeof entry.title === 'string'
       && entry.title.trim().length > 0 && categories.includes(entry.category)
@@ -188,6 +203,7 @@
         ['planet-earth', 'Планета Земля', 'Сериал', '2006', 9.4, 1],
         ['coco', 'Тайна Коко', 'Мультфильм', '2017', 8.6, 105],
         ['ratatouille', 'Рататуй', 'Мультфильм', '2007', 8.1, 111]
+      // Преобразует исходные данные в стартовые карточки каталога.
       ].map(([id, title, category, year, catalogRating, duration], index) => ({
         id: `starter-${id}`, title, category, year, catalogRating, duration,
         durationUnit: category === 'Сериал' ? 'seasons' : 'minutes',
@@ -197,18 +213,21 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
     } else {
       const saved = JSON.parse(raw);
+      // Упорядочивает загруженные записи от новых к старым.
       if (Array.isArray(saved)) entries = saved.filter(isEntry).sort((a, b) => b.createdAt - a.createdAt);
     }
   } catch {
     storageAvailable = false;
   }
 
+  // Показывает сообщение формы и выделяет ошибку.
   function showMessage(text, error = false) {
     message.textContent = text;
     message.classList.toggle('error', error);
     message.hidden = false;
   }
 
+  // Сохраняет коллекцию в localStorage и обновляет состояние при успехе.
   function persist(nextEntries = entries, errorText = 'Не удалось сохранить список в браузере. Попробуйте ещё раз.') {
     try {
       backup.assertReady(localStorage);
@@ -225,15 +244,18 @@
     }
   }
 
+  // Читает избранное из JSON, оставляя только строковые идентификаторы.
   function parseFavorites(value) {
     try {
       const saved = JSON.parse(value || '[]');
+      // Отбирает строковые идентификаторы избранных записей.
       return new Set(Array.isArray(saved) ? saved.filter(id => typeof id === 'string') : []);
     } catch {
       return new Set();
     }
   }
 
+  // Предупреждает, что изменения избранного не удалось сохранить.
   function favoritesWarning() {
     favoritesMessage.textContent = 'Не удалось сохранить избранное. Изменения доступны до закрытия страницы';
     favoritesMessage.hidden = false;
@@ -246,6 +268,7 @@
     favoritesWarning();
   }
 
+  // Сохраняет идентификаторы избранного в localStorage.
   function persistFavorites() {
     try {
       backup.assertReady(localStorage);
@@ -266,10 +289,12 @@
   let pendingImport = null;
   let importBusy = false;
   let importVersion = 0;
+  // Показывает результат операции с резервной копией.
   function backupNotice(text, error = false) {
     backupMessage.textContent = text;
     backupMessage.classList.toggle('error', error);
   }
+  // Завершает импорт, закрывает диалог и освобождает элементы формы.
   function finishImport() {
     pendingImport = null;
     importBusy = false;
@@ -278,13 +303,16 @@
     if (importDialog.open) importDialog.close();
     importButton.focus();
   }
+  // Отменяет ожидающий импорт при изменении коллекции.
   function cancelPendingImport() {
     if (!pendingImport && !importBusy) return;
     importVersion++;
     finishImport();
     backupNotice('Коллекция изменилась. Выберите файл повторно', true);
   }
+  // Создаёт снимок коллекции и избранного для проверки изменений.
   const memorySnapshot = () => JSON.stringify([entries, [...favoriteIds]]);
+  // Готовит резервную копию коллекции и избранного для скачивания.
   exportButton.addEventListener('click', () => {
     let url;
     try {
@@ -303,15 +331,19 @@
     } catch (error) {
       backupNotice(`Не удалось экспортировать JSON. ${error.message}`, true);
     } finally {
+      // Освобождает временный адрес файла после скачивания.
       if (url) setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
   });
+  // Открывает выбор файла резервной копии, если импорт не занят.
   importButton.addEventListener('click', () => {
     if (importBusy) return;
     importFile.value = '';
     importFile.click();
   });
+  // Возвращает фокус на кнопку импорта после отмены выбора файла.
   importFile.addEventListener('cancel', () => importButton.focus());
+  // Проверяет выбранный JSON и готовит предварительный просмотр импорта.
   importFile.addEventListener('change', async () => {
     const file = importFile.files?.[0];
     if (!file || importBusy) return;
@@ -348,19 +380,23 @@
       backupNotice(`Не удалось импортировать JSON. ${error.message}`, true);
     }
   });
+  // Отменяет импорт и показывает сообщение об отмене.
   function dismissImport() {
     importVersion++;
     finishImport();
     backupNotice('Импорт отменён');
   }
   document.querySelector('#cancel-import').addEventListener('click', dismissImport);
+  // Обрабатывает закрытие диалога как отмену импорта.
   importDialog.addEventListener('cancel', event => { event.preventDefault(); dismissImport(); });
+  // Заменяет коллекцию проверенными данными после подтверждения импорта.
   document.querySelector('#confirm-import').addEventListener('click', () => {
     if (!pendingImport) return;
     const { data, stored, memory } = pendingImport;
     try {
       if (memory !== memorySnapshot()) throw Error('Коллекция изменилась. Выберите файл повторно');
       backup.replace(localStorage, data, stored);
+      // Упорядочивает импортированные записи от новых к старым.
       entries = data.entries.sort((a, b) => b.createdAt - a.createdAt);
       favoriteIds = new Set(data.favoriteIds);
       storageAvailable = true;
@@ -377,11 +413,13 @@
     }
   });
 
+  // Проверяет оценку от 1 до 10 с точностью до одной цифры после точки.
   function isPersonalRating(value) {
     return Number.isFinite(value) && value >= 1 && value <= 10
       && Math.abs(value * 10 - Math.round(value * 10)) < 1e-8;
   }
 
+  // Разбирает введённую оценку, разрешая пустое поле и десятичную запятую.
   function parsePersonalRating(raw) {
     const text = raw.trim().replace(',', '.');
     if (!text) return { value: null, error: '' };
@@ -391,17 +429,21 @@
     return { value: Number(text), error: '' };
   }
 
+  // Отбирает просмотренные записи с личной оценкой не ниже 8.
   function isBest(entry) {
     return entry.status === 'watched' && isPersonalRating(entry.rating) && entry.rating >= 8;
   }
 
+  // Сравнивает даты добавления, помещая записи без корректной даты в конец.
   function compareAddedDates(a, b) {
+    // Проверяет, что число задаёт допустимую дату.
     const valid = value => Number.isFinite(value) && !Number.isNaN(new Date(value).getTime());
     const hasA = valid(a.createdAt), hasB = valid(b.createdAt);
     if (hasA !== hasB) return hasA ? -1 : 1;
     return hasA ? b.createdAt - a.createdAt : 0;
   }
 
+  // Возвращает проверенное значение для выбранного способа сортировки.
   function catalogSortValue(entry) {
     if (catalogSort === 'year') {
       return /^[1-9]\d{3}$/.test(String(entry.year ?? '')) ? [0, Number(entry.year)] : null;
@@ -418,6 +460,7 @@
     return null;
   }
 
+  // Сравнивает карточки по выбранному полю, затем по дате добавления.
   function compareCatalogEntries(a, b) {
     if (catalogSort === 'newest') return compareAddedDates(a, b);
     const valueA = catalogSortValue(a), valueB = catalogSortValue(b);
@@ -428,9 +471,11 @@
       || compareAddedDates(a, b);
   }
 
+  // Перерисовывает каталог с учётом фильтров, сортировки и текущего фокуса.
   function render() {
     const focusedButton = document.activeElement?.closest('.entry-favorite, .delete-button, .entry-review-toggle, .entry-status, .watched-date-save');
     const focusSelector = ['delete-button', 'entry-review-toggle', 'entry-status', 'watched-date-save']
+      // Определяет действие кнопки для восстановления фокуса.
       .find(name => focusedButton?.classList.contains(name));
     const focusAction = focusSelector ? `.${focusSelector}` : '.entry-favorite';
     const oldCards = [...list.children];
@@ -438,11 +483,13 @@
     const focusedId = focusedCard?.dataset.id;
     const focusedIndex = oldCards.indexOf(focusedCard);
     list.replaceChildren();
+    // Отбирает записи по разделу, категории, статусу и поисковому запросу.
     const visible = entries.filter(entry => (view === 'catalog' || (view === 'favorites' ? favoriteIds.has(entry.id) : isBest(entry)))
       && (categoryFilter === 'all' || entry.category === categoryFilter)
       && (statusFilter === 'all' || entry.status === statusFilter)
       && entry.title.toLocaleLowerCase('ru-RU').includes(searchQuery));
     if (view === 'catalog') visible.sort(compareCatalogEntries);
+    // Располагает лучшие записи по убыванию личной оценки.
     if (view === 'best') visible.sort((a, b) => b.rating - a.rating);
     document.querySelector('#best-description').hidden = view !== 'best';
     document.querySelector('#catalog-sort-controls').hidden = view !== 'catalog';
@@ -452,6 +499,7 @@
     document.querySelector('.sort-note').textContent = view === 'best' ? 'Сначала лучшие' : 'Сначала новые';
     document.querySelector('#total-count').textContent = String(visible.length);
     empty.hidden = visible.length > 0;
+    // Проверяет наличие избранных записей для пустого состояния.
     const noFavorites = view === 'favorites' && !entries.some(entry => favoriteIds.has(entry.id));
     const noBest = view === 'best' && !entries.some(isBest);
     const noEntries = entries.length === 0 && view === 'catalog';
@@ -524,6 +572,7 @@
         card.querySelector('.entry-art > span').textContent = '🎬';
         card.querySelector('.entry-art > small').textContent = 'Нет постера';
       }
+      // Переключает видимость постера и его заглушки.
       const showPoster = visible => {
         poster.hidden = !visible;
         art.classList.toggle('has-poster', visible);
@@ -532,6 +581,7 @@
       };
       showPoster(!!posterSrc);
       if (posterSrc) {
+        // Показывает заглушку при ошибке загрузки постера.
         poster.addEventListener('error', () => showPoster(false));
         poster.src = posterSrc;
       }
@@ -548,7 +598,9 @@
       panelHeading.textContent = 'Где смотреть: ' + entry.title;
       entryPanel.setAttribute('aria-labelledby', panelHeading.id);
       populateWatchPlatforms(card.querySelector('.entry-watch-platforms'),
+        // Возвращает актуальное название карточки, находя запись по идентификатору.
         () => entries.find(item => item.id === entry.id)?.title || '', card.querySelector('.entry-watch-error'));
+      // Открывает панель площадок просмотра в карточке.
       entryWatch.addEventListener('click', () => {
         entryPanel.hidden = false;
         entryWatch.setAttribute('aria-expanded', 'true');
@@ -566,8 +618,10 @@
       statusButton.dataset.status = entry.status;
       statusButton.textContent = entry.status === 'watched' ? '✓ Посмотрел' : '◷ Хочу посмотреть';
       statusButton.title = entry.status === 'watched' ? 'Переместить в «Хочу посмотреть»' : 'Отметить как просмотренное';
+      // Переключает статус просмотра и сохраняет коллекцию.
       statusButton.addEventListener('click', () => {
         statusButton.focus();
+        // Обновляет статус выбранной записи и при необходимости дату просмотра.
         const nextEntries = entries.map(item => {
           if (item.id !== entry.id) return item;
           const status = item.status === 'watched' ? 'planned' : 'watched';
@@ -582,6 +636,7 @@
       favoriteButton.textContent = isFavorite ? 'Убрать из избранного' : 'В избранное';
       favoriteButton.setAttribute('aria-pressed', String(isFavorite));
       favoriteButton.setAttribute('aria-label', `${favoriteButton.textContent}: ${entry.title}`);
+      // Добавляет запись в избранное или убирает её и сохраняет результат.
       favoriteButton.addEventListener('click', () => {
         // Keep focus even in browsers that do not focus buttons on mouse clicks.
         favoriteButton.focus();
@@ -595,8 +650,10 @@
       const deleteButton = card.querySelector('.delete-button');
       deleteButton.setAttribute('aria-label', `Удалить карточку «${entry.title}»`);
       deleteButton.hidden = entry.origin === 'builtin';
+      // Удаляет карточку и предлагает отменить удаление.
       deleteButton.addEventListener('click', () => {
         deleteButton.focus();
+        // Исключает удаляемую запись из коллекции.
         const nextEntries = entries.filter(item => item.id !== entry.id);
         const saved = persist(nextEntries, 'Не удалось удалить карточку из сохранённого каталога');
         if (!saved) return;
@@ -610,8 +667,11 @@
         undo.className = 'text-button';
         undo.style.marginTop = '0';
         undo.textContent = 'Отменить удаление';
+        // Восстанавливает удалённую карточку без дублирования.
         undo.addEventListener('click', () => {
+          // Проверяет, есть ли восстанавливаемая запись в коллекции.
           const nextEntries = entries.some(item => item.id === entry.id) ? entries
+            // Возвращает восстановленную запись на место по дате добавления.
             : [...entries, entry].sort((a, b) => b.createdAt - a.createdAt);
           if (persist(nextEntries, 'Не удалось восстановить карточку. Попробуйте ещё раз.')) {
             render();
@@ -625,6 +685,7 @@
     list.append(fragment);
     if (focusedId !== undefined) {
       const cards = [...list.children];
+      // Находит карточку для восстановления фокуса по идентификатору.
       const nextCard = cards.find(card => card.dataset.id === focusedId)
         || cards[Math.min(focusedIndex, cards.length - 1)];
       if (nextCard) nextCard.querySelector(focusAction).focus();
@@ -633,6 +694,7 @@
     renderMonthlySummary();
   }
 
+  // Добавляет редактор даты просмотра с проверкой и сохранением.
   function attachWatchedDate(card, entry) {
     const editor = document.querySelector('#watched-date-template').content.firstElementChild.cloneNode(true);
     const input = editor.querySelector('.watched-date-input');
@@ -652,11 +714,13 @@
     save.setAttribute('aria-label', `Сохранить дату просмотра: ${entry.title}`);
     hint.textContent = valid ? `Учтено: ${entry.watchedOn.split('-').reverse().join('.')}`
       : 'Дата просмотра не указана. Запись не включена в итоги за месяц.';
+    // Запоминает черновик даты и снимает прежнюю ошибку поля.
     input.addEventListener('input', () => {
       dateDrafts.set(entry.id, input.value);
       input.setAttribute('aria-invalid', 'false');
       error.hidden = true;
     });
+    // Проверяет дату просмотра и сохраняет её в коллекции.
     editor.addEventListener('submit', event => {
       event.preventDefault();
       dateDrafts.set(entry.id, input.value);
@@ -667,8 +731,10 @@
         input.focus();
         return;
       }
+      // Находит актуальную запись перед сохранением даты.
       const current = entries.find(item => item.id === entry.id);
       if (!current || current.status !== 'watched') return;
+      // Заменяет дату просмотра только у выбранной записи.
       const nextEntries = entries.map(item => item.id === entry.id ? { ...item, watchedOn: input.value } : item);
       const errorText = 'Не удалось сохранить дату просмотра. Попробуйте ещё раз.';
       if (!persist(nextEntries, errorText)) {
@@ -684,6 +750,7 @@
     card.querySelector('.entry-body').append(editor);
   }
 
+  // Обновляет итоги выбранного месяца и текст отчёта.
   function renderMonthlySummary() {
     const today = monthly.today();
     summaryMonth.max = today.slice(0, 7);
@@ -720,6 +787,7 @@
     }
   }
 
+  // Добавляет редактор личной оценки и заметки с проверкой ввода.
   function attachReviewEditor(card, entry) {
     const toggle = card.querySelector('.entry-review-toggle');
     const editor = document.querySelector('#review-template').content.firstElementChild.cloneNode(true);
@@ -755,9 +823,11 @@
     hint.textContent = ratingInput.disabled ? 'Чтобы оценить, отметьте как просмотренное'
       : 'От 1.0 до 10.0; пустое поле снимает оценку';
 
+    // Запоминает черновик оценки и заметки для текущей карточки.
     function rememberDraft() {
       reviewDrafts.set(entry.id, { ratingText: ratingInput.value, noteText: noteInput.value });
     }
+    // Открывает или закрывает редактор оценки и заметки.
     toggle.addEventListener('click', () => {
       toggle.focus();
       if (editingId === entry.id) {
@@ -769,29 +839,35 @@
       }
       render();
       if (editingId === entry.id) {
+        // Находит перерисованную карточку для переноса фокуса в редактор.
         const rendered = [...list.children].find(item => item.dataset.id === entry.id);
         rendered?.querySelector(entry.status === 'watched' ? '.review-rating-input' : '.review-note-input').focus();
       }
     });
+    // Запоминает оценку и снимает прежнюю ошибку поля.
     ratingInput.addEventListener('input', () => {
       rememberDraft();
       ratingInput.setAttribute('aria-invalid', 'false');
       ratingError.hidden = true;
     });
+    // Запоминает заметку и снимает прежнюю ошибку поля.
     noteInput.addEventListener('input', () => {
       rememberDraft();
       noteInput.setAttribute('aria-invalid', 'false');
       noteError.hidden = true;
     });
+    // Закрывает редактор и удаляет несохранённый черновик.
     editor.querySelector('.review-cancel').addEventListener('click', () => {
       toggle.focus();
       editingId = null;
       reviewDrafts.delete(entry.id);
       render();
     });
+    // Проверяет оценку и длину заметки, затем сохраняет их.
     editor.addEventListener('submit', event => {
       event.preventDefault();
       rememberDraft();
+      // Находит актуальную запись перед сохранением оценки и заметки.
       const current = entries.find(item => item.id === entry.id);
       if (!current) return;
       const personal = current.status === 'watched' ? parsePersonalRating(ratingInput.value)
@@ -808,6 +884,7 @@
         (personal.error ? ratingInput : noteInput).focus();
         return;
       }
+      // Обновляет оценку и заметку только у выбранной записи.
       const nextEntries = entries.map(item => item.id === entry.id
         ? { ...item, rating: personal.value, comment: noteInput.value.trim() } : item);
       const errorText = 'Не удалось сохранить оценку и заметку. Проверьте доступность хранилища браузера';
@@ -825,6 +902,7 @@
     card.querySelector('.entry-body').append(editor);
   }
 
+  // Подбирает окончание слова «сезон» для указанного количества.
   function seasonLabel(count) {
     const lastTwo = count % 100;
     const last = count % 10;
@@ -835,6 +913,7 @@
 
   const validatedFields = ['movie-query', 'category', 'year', 'duration', 'personal-rating', 'comment'];
 
+  // Обновляет текст ошибки поля и его атрибут доступности.
   function setFieldError(id, text = '') {
     const input = document.querySelector(`#${id}`);
     const error = document.querySelector(`#${id}-error`);
@@ -845,6 +924,7 @@
 
   const durationUnitSelect = document.querySelector('#duration-unit-select');
   let automaticDurationUnit = true;
+  // Обновляет единицу длительности, подсказку и проверяет введённое число.
   function updateDurationUnit() {
     const seasons = durationUnitSelect.value === 'seasons';
     document.querySelector('#duration-unit').textContent = seasons ? 'В сезонах' : 'В минутах';
@@ -852,17 +932,22 @@
     const value = document.querySelector('#duration').value.trim();
     if (value) setFieldError('duration', /^[1-9]\d{0,3}$/.test(value) ? '' : 'Введите целое число от 1 до 9999');
   }
+  // Подбирает единицу длительности по категории, пока включён автовыбор.
   document.querySelector('#category').addEventListener('change', () => {
     if (automaticDurationUnit) durationUnitSelect.value = document.querySelector('#category').value === 'Сериал' ? 'seasons' : 'minutes';
     updateDurationUnit();
   });
+  // Запоминает ручной выбор единицы длительности и обновляет поле.
   durationUnitSelect.addEventListener('change', () => { automaticDurationUnit = false; updateDurationUnit(); });
+  // Включает автоматический выбор единицы длительности после сброса формы.
   form.addEventListener('reset', () => { automaticDurationUnit = true; });
   for (const id of validatedFields) {
+    // Снимает ошибку поля при изменении его значения.
     document.querySelector(`#${id}`).addEventListener('input', () => setFieldError(id));
   }
   updateDurationUnit();
 
+  // Разрешает личную оценку только для просмотренных записей.
   function updateCreateRating() {
     const watched = new FormData(form).get('status') === 'watched';
     document.querySelector('#personal-rating').disabled = !watched;
@@ -873,6 +958,7 @@
   form.addEventListener('change', updateCreateRating);
   updateCreateRating();
 
+  // Проверяет поля формы, сохраняет новую карточку и сбрасывает фильтры.
   form.addEventListener('submit', event => {
     event.preventDefault();
     const values = new FormData(form);
@@ -892,6 +978,7 @@
       duration: /^[1-9]\d{0,3}$/.test(rawDuration) ? '' : 'Введите целое число от 1 до 9999',
     };
     for (const id of validatedFields) setFieldError(id, errors[id]);
+    // Находит первое поле с ошибкой для переноса фокуса.
     const firstError = validatedFields.find(id => errors[id]);
     if (firstError) {
       showMessage('Проверьте отмеченные поля.', true);
@@ -922,6 +1009,7 @@
     showMessage('Карточка добавлена');
   });
 
+  // Сбрасывает поиск, фильтры и сортировку каталога.
   function resetFilters() {
     categoryFilter = 'all';
     statusFilter = 'all';
@@ -933,6 +1021,7 @@
     render();
   }
 
+  // Обновляет выделение кнопок категорий и их атрибуты доступности.
   function updateCategoryButtons() {
     for (const button of document.querySelectorAll('[data-category].filter-chip')) {
       const active = button.dataset.category === categoryFilter;
@@ -941,6 +1030,7 @@
     }
   }
 
+  // Выбирает категорию по нажатой кнопке и обновляет каталог.
   document.querySelector('#category-filters').addEventListener('click', event => {
     const button = event.target.closest('button[data-category]');
     if (!button) return;
@@ -948,15 +1038,18 @@
     updateCategoryButtons();
     render();
   });
+  // Применяет выбранный статус просмотра к каталогу.
   document.querySelector('#status-filter').addEventListener('change', event => {
     statusFilter = event.target.value;
     render();
   });
+  // Проверяет выбранный режим сортировки и обновляет каталог.
   sortInput.addEventListener('change', () => {
     catalogSort = catalogSortModes.includes(sortInput.value) ? sortInput.value : 'newest';
     render();
   });
   document.querySelector('#reset-catalog-filters').addEventListener('click', resetFilters);
+  // Переключает раздел коллекции и выделение кнопок навигации.
   function setView(nextView) {
     view = nextView;
     for (const button of document.querySelectorAll('[data-view]')) {
@@ -966,17 +1059,21 @@
     }
   }
 
+  // Открывает выбранный раздел коллекции и перерисовывает карточки.
   document.querySelector('#collection-views').addEventListener('click', event => {
     const button = event.target.closest('button[data-view]');
     if (!button) return;
     setView(button.dataset.view);
     render();
   });
+  // Обновляет поисковый запрос без учёта регистра и фильтрует каталог.
   searchInput.addEventListener('input', () => {
     searchQuery = searchInput.value.trim().toLocaleLowerCase('ru-RU');
     render();
   });
+  // Открывает каталог, сбрасывает фильтры или переводит фокус к добавлению.
   document.querySelector('#first-title-button').addEventListener('click', () => {
+    // Проверяет наличие избранных записей перед переходом к каталогу.
     if ((view === 'favorites' && !entries.some(entry => favoriteIds.has(entry.id)))
       || (view === 'best' && !entries.some(isBest))) {
       setView('catalog');
@@ -984,6 +1081,7 @@
     } else if (entries.length > 0) resetFilters();
     else document.querySelector('#movie-query').focus();
   });
+  // Синхронизирует коллекцию и избранное с изменениями в другой вкладке.
   window.addEventListener('storage', event => {
     if (![STORAGE_KEY, FAVORITES_KEY, backup.journalKey, null].includes(event.key)) return;
     cancelPendingImport();
@@ -996,6 +1094,7 @@
       else if (event.key === FAVORITES_KEY) rawFavorites = event.newValue;
       const saved = JSON.parse(rawEntries || '[]');
       if (Array.isArray(saved)) {
+        // Располагает синхронизированные записи от новых к старым.
         entries = saved.filter(isEntry).sort((a, b) => b.createdAt - a.createdAt);
         favoriteIds = parseFavorites(rawFavorites);
         if (event.key === backup.journalKey) {
@@ -1010,6 +1109,7 @@
   });
 
   summaryMonth.value = selectedMonth;
+  // Проверяет выбранный месяц и обновляет месячный отчёт.
   summaryMonth.addEventListener('change', () => {
     const value = summaryMonth.value;
     const error = document.querySelector('#summary-month-error');
@@ -1024,6 +1124,7 @@
     summaryMonth.setAttribute('aria-invalid', 'false');
     renderMonthlySummary();
   });
+  // Копирует отчёт и предлагает ручное копирование при ошибке.
   document.querySelector('#copy-monthly-report').addEventListener('click', async () => {
     // Snapshot the report at the click, including when clipboard permission takes time.
     const text = reportText;
