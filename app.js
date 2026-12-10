@@ -1,6 +1,33 @@
 (() => {
   'use strict';
 
+  function showGreeting() {
+    const hour = new Date().getHours();
+    let greeting;
+
+    if (hour < 12) {
+      greeting = 'Доброе утро';
+    } else if (hour < 18) {
+      greeting = 'Добрый день';
+    } else {
+      greeting = 'Добрый вечер';
+    }
+
+    const tips = [
+      'Для уютного вечера выберите знакомый любимый фильм.',
+      'Если времени мало, посмотрите одну серию короткого сериала.',
+      'Для семейного вечера выберите мультфильм вместе.',
+      'Попробуйте сегодня фильм в непривычном жанре.',
+      'Загляните в избранное — там уже ждёт идея на вечер.'
+    ];
+    const tipIndex = Math.floor(Math.random() * tips.length);
+
+    document.querySelector('#greeting').textContent = greeting;
+    document.querySelector('#daily-tip').textContent = 'Совет дня: ' + tips[tipIndex];
+  }
+
+  showGreeting();
+
   const cinemaScene = document.querySelector('.cinema-scene');
   const motionToggle = document.querySelector('#motion-toggle');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
