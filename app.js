@@ -42,6 +42,24 @@
   showGreeting();
   document.querySelector('#next-tip').addEventListener("click", showNextTip);
 
+  const aboutContent = document.querySelector('#about-content');
+  const aboutToggle = document.querySelector('#about-toggle');
+
+  // Сворачивает или разворачивает содержимое раздела «О проекте».
+  function toggleAboutSection() {
+    if (aboutContent.hidden) {
+      aboutContent.hidden = false;
+      aboutToggle.textContent = 'Свернуть';
+      aboutToggle.setAttribute('aria-expanded', 'true');
+    } else {
+      aboutContent.hidden = true;
+      aboutToggle.textContent = 'Развернуть';
+      aboutToggle.setAttribute('aria-expanded', 'false');
+    }
+  }
+
+  aboutToggle.addEventListener("click", toggleAboutSection);
+
   const cinemaScene = document.querySelector('.cinema-scene');
   const motionToggle = document.querySelector('#motion-toggle');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
