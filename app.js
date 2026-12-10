@@ -169,6 +169,23 @@
     host.append(youtube);
   }
   const watchTitle = document.querySelector('#movie-query');
+  const titleCounter = document.querySelector('#title-counter');
+
+  // Показывает число введённых символов и допустимую длину названия.
+  function updateTitleCounter() {
+    titleCounter.textContent = watchTitle.value.length + ' / ' + watchTitle.maxLength;
+  }
+
+  // Обновляет счётчик после того, как браузер сбросит поля формы.
+  function updateTitleCounterAfterReset() {
+    setTimeout(updateTitleCounter, 0);
+  }
+
+  watchTitle.addEventListener("input", updateTitleCounter);
+  watchTitle.addEventListener("change", updateTitleCounter);
+  form.addEventListener("reset", updateTitleCounterAfterReset);
+  updateTitleCounter();
+
   const watchButton = document.querySelector('#watch-button');
   const watchLinks = document.querySelector('#watch-links');
   const watchError = document.querySelector('#watch-error');
