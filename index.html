@@ -290,7 +290,8 @@
             </div>
             <div class="flex min-w-0 flex-col gap-2">
               <label for="feedback-phone" class="text-label font-medium">Номер телефона</label>
-              <input id="feedback-phone" name="phone" type="tel" inputmode="numeric" pattern="[0-9]*" autocomplete="tel" class="w-full min-w-0 min-h-11 rounded-xs border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface focus:outline-2 focus:outline-offset-2 focus:outline-primary" />
+              <input id="feedback-phone" name="phone" type="tel" pattern="\+ 7 \([0-9]{3}\) [0-9]{3} [0-9]{2} [0-9]{2}" placeholder="+ 7 (701) 123 45 67" autocomplete="tel" aria-describedby="feedback-phone-error" class="w-full min-w-0 min-h-11 rounded-xs border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface focus:outline-2 focus:outline-offset-2 focus:outline-primary" />
+              <span id="feedback-phone-error" class="text-label text-error font-medium wrap-anywhere" role="alert" hidden></span>
             </div>
             <div class="col-span-full flex min-w-0 flex-col gap-2">
               <label for="feedback-message" class="text-label font-medium">Сообщение</label>

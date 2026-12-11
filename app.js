@@ -6,19 +6,44 @@
   const feedbackStatus = document.querySelector('#feedback-status');
   const feedbackEmail = document.querySelector('#feedback-email');
   const feedbackPhone = document.querySelector('#feedback-phone');
+  const feedbackPhoneError = document.querySelector('#feedback-phone-error');
 
+  // Удаляет недопустимые символы из адреса электронной почты.
   feedbackEmail.addEventListener('input', () => {
     feedbackEmail.value = feedbackEmail.value.replace(/[^A-Za-z0-9@._+-]/g, '');
   });
 
+  // Проверяет необязательный телефон по полному шаблону и обновляет ошибку.
+  function validateFeedbackPhone() {
+    const phone = feedbackPhone.value.trim();
+    if (phone !== '' && !/^\+ 7 \([0-9]{3}\) [0-9]{3} [0-9]{2} [0-9]{2}$/.test(phone)) {
+      feedbackPhoneError.textContent = 'Введите номер в формате + 7 (ХХХ) ХХХ ХХ ХХ';
+      feedbackPhoneError.hidden = false;
+      feedbackPhone.setAttribute('aria-invalid', 'true');
+      return false;
+    } else {
+      feedbackPhoneError.textContent = '';
+      feedbackPhoneError.hidden = true;
+      feedbackPhone.setAttribute('aria-invalid', 'false');
+      return true;
+    }
+  }
+
+  // Повторно проверяет номер после появления ошибки, сохраняя введённый текст.
   feedbackPhone.addEventListener('input', () => {
-    feedbackPhone.value = feedbackPhone.value.replace(/[^0-9]/g, '');
+    if (!feedbackPhoneError.hidden) validateFeedbackPhone();
   });
 
+  // Проверяет телефон перед подтверждением и очищает успешную форму.
   feedbackForm.addEventListener("submit", (event) => {
     event.preventDefault();
-    feedbackStatus.textContent = 'Спасибо, сообщение получено';
-    feedbackForm.reset();
+    feedbackStatus.textContent = '';
+    if (!validateFeedbackPhone()) {
+      feedbackPhone.focus();
+    } else {
+      feedbackStatus.textContent = 'Спасибо, сообщение получено';
+      feedbackForm.reset();
+    }
   });
 
   const tips = [
