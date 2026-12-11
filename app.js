@@ -8,34 +8,28 @@
   const feedbackPhone = document.querySelector('#feedback-phone');
   const feedbackPhoneError = document.querySelector('#feedback-phone-error');
   const feedbackName = document.querySelector('#feedback-name');
+  const feedbackMessage = document.querySelector('#feedback-message');
 
   // Проверяет обязательное имя и показывает ошибку под полем.
   function validateFeedbackName() {
     const name = feedbackName.value.trim();
     let error = '';
-    if (name === '') {
-      error = 'Введите имя';
-    } else if (name.length > 100 || !/^\p{L}+(?:[ -]\p{L}+)*$/u.test(name)) {
-      error = 'Используйте только буквы, пробелы и дефисы, не более 100 символов';
+    if (name.length < 2 || name.length > 50 || !/^\p{L}+(?:[ -]\p{L}+)*$/u.test(name)) {
+      error = 'Введите имя от 2 до 50 символов';
     }
     setFieldError('feedback-name', error);
     return error === '';
   }
 
-  // Проверяет обязательный адрес и показывает ошибку формата или длины.
+  // Проверяет обязательный адрес после удаления крайних пробелов.
   function validateFeedbackEmail() {
-    const rawEmail = feedbackEmail.value;
-    const email = rawEmail.trim();
+    const email = feedbackEmail.value.trim();
     const parts = email.split('@');
     let error = '';
-    if (email === '') {
-      error = 'Введите E-mail';
-    } else if (rawEmail.length > 254) {
-      error = 'E-mail не должен превышать 254 символа';
-    } else if (rawEmail !== email || parts.length !== 2
+    if (email === '' || email.length > 254 || parts.length !== 2
       || !/^[A-Za-z0-9_+-]+(?:\.[A-Za-z0-9_+-]+)*$/.test(parts[0])
       || !/^(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/.test(parts[1])) {
-      error = 'Введите корректный E-mail, например name@example.com';
+      error = 'Введите корректный E-mail';
     }
     setFieldError('feedback-email', error);
     return error === '';
@@ -46,10 +40,25 @@
     if (!document.querySelector('#feedback-name-error').hidden) validateFeedbackName();
   });
 
-  // Удаляет недопустимые символы из адреса электронной почты.
+  // Повторно проверяет адрес, сохраняя неверное значение для исправления.
   feedbackEmail.addEventListener('input', () => {
-    feedbackEmail.value = feedbackEmail.value.replace(/[^A-Za-z0-9@._+-]/g, '');
     if (!document.querySelector('#feedback-email-error').hidden) validateFeedbackEmail();
+  });
+
+  // Проверяет обязательное сообщение длиной от 5 до 300 символов.
+  function validateFeedbackMessage() {
+    const message = feedbackMessage.value.trim();
+    let error = '';
+    if (message.length < 5 || message.length > 300) {
+      error = 'Введите сообщение от 5 до 300 символов';
+    }
+    setFieldError('feedback-message', error);
+    return error === '';
+  }
+
+  // Снимает ошибку сообщения только после корректного исправления.
+  feedbackMessage.addEventListener('input', () => {
+    if (!document.querySelector('#feedback-message-error').hidden) validateFeedbackMessage();
   });
 
   // Проверяет необязательный телефон по полному шаблону и обновляет ошибку.
@@ -80,12 +89,15 @@
     const validName = validateFeedbackName();
     const validEmail = validateFeedbackEmail();
     const validPhone = validateFeedbackPhone();
+    const validMessage = validateFeedbackMessage();
     if (!validName) {
       feedbackName.focus();
     } else if (!validEmail) {
       feedbackEmail.focus();
     } else if (!validPhone) {
       feedbackPhone.focus();
+    } else if (!validMessage) {
+      feedbackMessage.focus();
     } else {
       feedbackStatus.textContent = 'Спасибо, сообщение получено';
       feedbackForm.reset();

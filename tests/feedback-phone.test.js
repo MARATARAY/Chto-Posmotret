@@ -10,9 +10,10 @@ function feedback() {
   const app = boot();
   for (const id of fields) app.document.querySelector(`#${id}`);
   const form = app.ids['#feedback-form'];
-  for (const id of ['name', 'email', 'phone']) app.document.querySelector(`#feedback-${id}-error`).hidden = true;
+  for (const id of ['name', 'email', 'phone', 'message']) app.document.querySelector(`#feedback-${id}-error`).hidden = true;
   app.ids['#feedback-name'].value = 'Анна';
   app.ids['#feedback-email'].value = 'anna@example.com';
+  app.ids['#feedback-message'].value = 'Привет';
   form.reset = () => {
     form.resets = (form.resets || 0) + 1;
     for (const id of fields) app.ids[`#${id}`].value = '';
@@ -66,7 +67,7 @@ app.ids['#feedback-phone'].handlers.input();
 assert.equal(app.ids['#feedback-phone-error'].hidden, true);
 app.ids['#feedback-email'].value = 'ТестUser+tag_1@example-site.com!';
 app.ids['#feedback-email'].handlers.input();
-assert.equal(app.ids['#feedback-email'].value, 'User+tag_1@example-site.com');
+assert.equal(app.ids['#feedback-email'].value, 'ТестUser+tag_1@example-site.com!');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const phoneTag = html.match(/<input id="feedback-phone"[^>]*>/)[0];
 const pattern = new RegExp('^(?:' + phoneTag.match(/pattern="([^"]+)"/)[1] + ')$', 'v');
@@ -74,4 +75,4 @@ assert.equal(pattern.test('+ 7 (701) 123 45 67'), true);
 assert.equal(pattern.test('+7 (701) 123-45-67'), false);
 assert.match(phoneTag, /type="tel"/);
 assert.doesNotMatch(phoneTag, /inputmode="numeric"/);
-console.log('PASS: strict feedback phone format, exact error, focus, correction, blank number, four-field reset, unchanged storage and email filtering.');
+console.log('PASS: strict feedback phone format, exact error, focus, correction, blank number, four-field reset, unchanged storage and email draft preservation.');

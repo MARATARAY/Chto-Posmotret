@@ -297,7 +297,8 @@
             </div>
             <div class="col-span-full flex min-w-0 flex-col gap-2">
               <label for="feedback-message" class="text-label font-medium">Сообщение</label>
-              <textarea id="feedback-message" name="message" rows="4" class="w-full min-w-0 min-h-11 rounded-xs border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface focus:outline-2 focus:outline-offset-2 focus:outline-primary min-h-24 resize-y"></textarea>
+              <textarea id="feedback-message" name="message" rows="4" required aria-describedby="feedback-message-error" class="w-full min-w-0 min-h-11 rounded-xs border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface focus:outline-2 focus:outline-offset-2 focus:outline-primary min-h-24 resize-y"></textarea>
+              <span id="feedback-message-error" class="text-label text-error font-medium wrap-anywhere" role="alert" hidden></span>
             </div>
             <button type="submit" class="col-span-full min-h-11 min-w-11 w-full max-w-full cursor-pointer rounded-sm border border-outline bg-primary px-4 py-2 text-body font-medium text-on-primary shadow-level-1 hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary sm:w-auto sm:justify-self-start">Отправить</button>
           </form>
