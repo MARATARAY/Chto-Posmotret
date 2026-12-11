@@ -286,11 +286,11 @@
             </div>
             <div class="flex min-w-0 flex-col gap-2">
               <label for="feedback-email" class="text-label font-medium">E-mail</label>
-              <input id="feedback-email" name="email" type="email" autocomplete="email" class="w-full min-w-0 min-h-11 rounded-xs border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface focus:outline-2 focus:outline-offset-2 focus:outline-primary" />
+              <input id="feedback-email" name="email" type="email" autocomplete="email" pattern="[A-Za-z0-9@._+\-]*" class="w-full min-w-0 min-h-11 rounded-xs border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface focus:outline-2 focus:outline-offset-2 focus:outline-primary" />
             </div>
             <div class="flex min-w-0 flex-col gap-2">
               <label for="feedback-phone" class="text-label font-medium">Номер телефона</label>
-              <input id="feedback-phone" name="phone" type="tel" autocomplete="tel" class="w-full min-w-0 min-h-11 rounded-xs border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface focus:outline-2 focus:outline-offset-2 focus:outline-primary" />
+              <input id="feedback-phone" name="phone" type="tel" inputmode="numeric" pattern="[0-9]*" autocomplete="tel" class="w-full min-w-0 min-h-11 rounded-xs border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface focus:outline-2 focus:outline-offset-2 focus:outline-primary" />
             </div>
             <div class="col-span-full flex min-w-0 flex-col gap-2">
               <label for="feedback-message" class="text-label font-medium">Сообщение</label>

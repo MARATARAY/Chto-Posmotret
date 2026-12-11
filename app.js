@@ -4,6 +4,16 @@
 
   const feedbackForm = document.querySelector('#feedback-form');
   const feedbackStatus = document.querySelector('#feedback-status');
+  const feedbackEmail = document.querySelector('#feedback-email');
+  const feedbackPhone = document.querySelector('#feedback-phone');
+
+  feedbackEmail.addEventListener('input', () => {
+    feedbackEmail.value = feedbackEmail.value.replace(/[^A-Za-z0-9@._+-]/g, '');
+  });
+
+  feedbackPhone.addEventListener('input', () => {
+    feedbackPhone.value = feedbackPhone.value.replace(/[^0-9]/g, '');
+  });
 
   feedbackForm.addEventListener("submit", (event) => {
     event.preventDefault();
