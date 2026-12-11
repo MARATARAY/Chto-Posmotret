@@ -89,6 +89,7 @@
     <script src="movie-api.js" defer></script>
     <script src="collection-backup.js" defer></script>
     <script src="app.js" defer></script>
+    <script src="script.js" defer></script>
     <script src="seasonal-animation.js" defer></script>
     <script src="online-search.js" defer></script>
   </head>
@@ -287,12 +288,12 @@
             </div>
             <div class="flex min-w-0 flex-col gap-2">
               <label for="feedback-email" class="text-label font-medium">E-mail</label>
-              <input id="feedback-email" name="email" type="email" autocomplete="email" required aria-describedby="feedback-email-error" pattern="[A-Za-z0-9@._+\-]*" class="w-full min-w-0 min-h-11 rounded-xs border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface focus:outline-2 focus:outline-offset-2 focus:outline-primary" />
+              <input id="feedback-email" name="email" type="email" autocomplete="email" required aria-describedby="feedback-email-error" pattern="[A-Za-z0-9@._\-]*" class="w-full min-w-0 min-h-11 rounded-xs border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface focus:outline-2 focus:outline-offset-2 focus:outline-primary" />
               <span id="feedback-email-error" class="text-label text-error font-medium wrap-anywhere" role="alert" hidden></span>
             </div>
             <div class="flex min-w-0 flex-col gap-2">
               <label for="feedback-phone" class="text-label font-medium">Номер телефона</label>
-              <input id="feedback-phone" name="phone" type="tel" pattern="\+ 7 \([0-9]{3}\) [0-9]{3} [0-9]{2} [0-9]{2}" placeholder="+ 7 (701) 123 45 67" autocomplete="tel" aria-describedby="feedback-phone-error" class="w-full min-w-0 min-h-11 rounded-xs border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface focus:outline-2 focus:outline-offset-2 focus:outline-primary" />
+              <input id="feedback-phone" name="phone" type="tel" required inputmode="tel" pattern="\+7 \([0-9]{3}\) [0-9]{7}" placeholder="+7 (701) 1234567" autocomplete="tel" aria-describedby="feedback-phone-error" class="w-full min-w-0 min-h-11 rounded-xs border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface focus:outline-2 focus:outline-offset-2 focus:outline-primary" />
               <span id="feedback-phone-error" class="text-label text-error font-medium wrap-anywhere" role="alert" hidden></span>
             </div>
             <div class="col-span-full flex min-w-0 flex-col gap-2">
@@ -300,7 +301,7 @@
               <textarea id="feedback-message" name="message" rows="4" required aria-describedby="feedback-message-error" class="w-full min-w-0 min-h-11 rounded-xs border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface focus:outline-2 focus:outline-offset-2 focus:outline-primary min-h-24 resize-y"></textarea>
               <span id="feedback-message-error" class="text-label text-error font-medium wrap-anywhere" role="alert" hidden></span>
             </div>
-            <button type="submit" class="col-span-full min-h-11 min-w-11 w-full max-w-full cursor-pointer rounded-sm border border-outline bg-primary px-4 py-2 text-body font-medium text-on-primary shadow-level-1 hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary sm:w-auto sm:justify-self-start">Отправить</button>
+            <button id="feedback-submit" type="submit" disabled class="disabled:opacity-60 disabled:cursor-not-allowed col-span-full min-h-11 min-w-11 w-full max-w-full cursor-pointer rounded-sm border border-outline bg-primary px-4 py-2 text-body font-medium text-on-primary shadow-level-1 hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary sm:w-auto sm:justify-self-start">Отправить</button>
           </form>
           <p id="feedback-status" class="mt-4 text-body text-primary wrap-anywhere empty:hidden" role="status"></p>
         </section>
