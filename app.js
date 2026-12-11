@@ -2,6 +2,15 @@
 (() => {
   'use strict';
 
+  const feedbackForm = document.querySelector('#feedback-form');
+  const feedbackStatus = document.querySelector('#feedback-status');
+
+  feedbackForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    feedbackStatus.textContent = 'Спасибо, сообщение получено';
+    feedbackForm.reset();
+  });
+
   const tips = [
     'Для уютного вечера выберите знакомый любимый фильм.',
     'Если времени мало, посмотрите одну серию короткого сериала.',

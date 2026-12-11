@@ -277,6 +277,25 @@
             </figure>
           </div>
         </section>
+        <section class="mt-8 min-w-0 rounded-lg border border-outline bg-surface-container p-4 shadow-level-1 sm:mt-10 md:p-8" aria-labelledby="feedback-title">
+          <h2 id="feedback-title" class="text-title font-semibold">Обратная связь</h2>
+          <form id="feedback-form" class="mt-6 grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2" novalidate>
+            <div class="flex min-w-0 flex-col gap-2">
+              <label for="feedback-name" class="text-label font-medium">Имя</label>
+              <input id="feedback-name" name="name" type="text" autocomplete="name" class="w-full min-w-0 min-h-11 rounded-xs border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface focus:outline-2 focus:outline-offset-2 focus:outline-primary" />
+            </div>
+            <div class="flex min-w-0 flex-col gap-2">
+              <label for="feedback-contact" class="text-label font-medium">E-mail / Номер</label>
+              <input id="feedback-contact" name="contact" type="text" class="w-full min-w-0 min-h-11 rounded-xs border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface focus:outline-2 focus:outline-offset-2 focus:outline-primary" />
+            </div>
+            <div class="col-span-full flex min-w-0 flex-col gap-2">
+              <label for="feedback-message" class="text-label font-medium">Сообщение</label>
+              <textarea id="feedback-message" name="message" rows="4" class="w-full min-w-0 min-h-11 rounded-xs border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface focus:outline-2 focus:outline-offset-2 focus:outline-primary min-h-24 resize-y"></textarea>
+            </div>
+            <button type="submit" class="col-span-full min-h-11 min-w-11 w-full max-w-full cursor-pointer rounded-sm border border-outline bg-primary px-4 py-2 text-body font-medium text-on-primary shadow-level-1 hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary sm:w-auto sm:justify-self-start">Отправить</button>
+          </form>
+          <p id="feedback-status" class="mt-4 text-body text-primary wrap-anywhere empty:hidden" role="status"></p>
+        </section>
       </main>
       <footer class="site-footer mt-4 rounded-sm bg-surface-container-low px-4 flex min-w-0 flex-col flex-wrap items-start gap-4 border-t border-outline-variant py-6 text-label text-on-surface-variant sm:flex-row sm:items-center [&amp;&gt;span]:min-w-0 [&amp;&gt;span]:max-w-full [&amp;&gt;span]:wrap-anywhere lg:[&amp;&gt;span:last-child]:ml-auto"><span class="footer-brand text-title font-bold text-primary">КиноМаньяк</span><span>Жизнь слишком коротка для плохого кино.</span><span>Ваша следующая история уже ждёт <span class="footer-star ml-2 text-title text-primary">✳</span></span></footer>
     </div>
