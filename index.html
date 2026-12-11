@@ -279,14 +279,18 @@
         </section>
         <section class="mt-8 min-w-0 rounded-lg border border-outline bg-surface-container p-4 shadow-level-1 sm:mt-10 md:p-8" aria-labelledby="feedback-title">
           <h2 id="feedback-title" class="text-title font-semibold">Обратная связь</h2>
-          <form id="feedback-form" class="mt-6 grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2" novalidate>
+          <form id="feedback-form" class="mt-6 grid min-w-0 grid-cols-1 gap-4 md:grid-cols-3" novalidate>
             <div class="flex min-w-0 flex-col gap-2">
               <label for="feedback-name" class="text-label font-medium">Имя</label>
               <input id="feedback-name" name="name" type="text" autocomplete="name" class="w-full min-w-0 min-h-11 rounded-xs border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface focus:outline-2 focus:outline-offset-2 focus:outline-primary" />
             </div>
             <div class="flex min-w-0 flex-col gap-2">
-              <label for="feedback-contact" class="text-label font-medium">E-mail / Номер</label>
-              <input id="feedback-contact" name="contact" type="text" class="w-full min-w-0 min-h-11 rounded-xs border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface focus:outline-2 focus:outline-offset-2 focus:outline-primary" />
+              <label for="feedback-email" class="text-label font-medium">E-mail</label>
+              <input id="feedback-email" name="email" type="email" autocomplete="email" class="w-full min-w-0 min-h-11 rounded-xs border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface focus:outline-2 focus:outline-offset-2 focus:outline-primary" />
+            </div>
+            <div class="flex min-w-0 flex-col gap-2">
+              <label for="feedback-phone" class="text-label font-medium">Номер телефона</label>
+              <input id="feedback-phone" name="phone" type="tel" autocomplete="tel" class="w-full min-w-0 min-h-11 rounded-xs border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface focus:outline-2 focus:outline-offset-2 focus:outline-primary" />
             </div>
             <div class="col-span-full flex min-w-0 flex-col gap-2">
               <label for="feedback-message" class="text-label font-medium">Сообщение</label>
