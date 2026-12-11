@@ -192,7 +192,7 @@
 
   // Показывает число введённых символов и допустимую длину названия.
   function updateTitleCounter() {
-    titleCounter.textContent = watchTitle.value.length + ' / ' + watchTitle.maxLength;
+    titleCounter.textContent = watchTitle.value.trim().length + ' / 100';
   }
 
   // Обновляет счётчик после того, как браузер сбросит поля формы.
@@ -988,6 +988,56 @@
     error.hidden = !text;
   }
 
+  // Проверяет обязательное название после удаления крайних пробелов.
+  function validateTitle(value) {
+    const title = value.trim();
+    if (title.length < 1 || title.length > 100) {
+      return 'Введите название фильма или сериала';
+    } else {
+      return '';
+    }
+  }
+
+  // Проверяет принадлежность категории разрешённому списку.
+  function validateCategory(value) {
+    if (!['Фильм', 'Сериал', 'Мультфильм'].includes(value.trim())) {
+      return 'Выберите категорию';
+    } else {
+      return '';
+    }
+  }
+
+  // Проверяет необязательный год и неверный ввод числового поля.
+  function validateYear(value, badInput = false) {
+    const text = value.trim();
+    const year = Number(text);
+    if (badInput) {
+      return 'Укажите корректный год с 1895 по 2026';
+    } else if (text === '') {
+      return '';
+    } else if (Number.isNaN(year) || !Number.isInteger(year) || year < 1895 || year > 2026 || !/^[0-9]{4}$/.test(text)) {
+      return 'Укажите корректный год с 1895 по 2026';
+    } else {
+      return '';
+    }
+  }
+
+  // Проверяет длину необязательной заметки после удаления крайних пробелов.
+  function validateComment(value) {
+    if (value.trim().length > 200) {
+      return 'Заметка не должна превышать 200 символов';
+    } else {
+      return '';
+    }
+  }
+
+  const createValidators = {
+    'movie-query': validateTitle,
+    category: validateCategory,
+    year: validateYear,
+    comment: validateComment,
+  };
+
   const durationUnitSelect = document.querySelector('#duration-unit-select');
   let automaticDurationUnit = true;
   // Обновляет единицу длительности, подсказку и проверяет введённое число.
@@ -1008,8 +1058,17 @@
   // Включает автоматический выбор единицы длительности после сброса формы.
   form.addEventListener('reset', () => { automaticDurationUnit = true; });
   for (const id of validatedFields) {
-    // Снимает ошибку поля при изменении его значения.
-    document.querySelector(`#${id}`).addEventListener('input', () => setFieldError(id));
+    const input = document.querySelector(`#${id}`);
+    // Повторно проверяет исправляемое поле, сохраняя ошибки остальных полей.
+    input.addEventListener(id === 'category' ? 'change' : 'input', () => {
+      if (createValidators[id]) {
+        if (document.querySelector(`#${id}-error`).textContent) {
+          setFieldError(id, createValidators[id](input.value, input.validity?.badInput));
+        }
+      } else {
+        setFieldError(id);
+      }
+    });
   }
   updateDurationUnit();
 
@@ -1029,7 +1088,7 @@
     event.preventDefault();
     const values = new FormData(form);
     const title = String(values.get('movieQuery') || '').trim();
-    const category = String(values.get('category') || '');
+    const category = String(values.get('category') || '').trim();
     const year = String(values.get('year') || '').trim();
     const rawDuration = String(values.get('duration') || '').trim();
     const status = String(values.get('status') || 'planned');
@@ -1037,10 +1096,10 @@
     const comment = String(values.get('comment') || '').trim();
     const errors = {
       'personal-rating': personal.error,
-      comment: comment.length <= 3000 ? '' : 'Заметка должна быть не длиннее 3000 символов',
-      'movie-query': title.length >= 1 && title.length <= 160 ? '' : 'Введите название от 1 до 160 символов',
-      category: ['Фильм', 'Сериал', 'Мультфильм'].includes(category) ? '' : 'Выберите категорию из списка',
-      year: /^[1-9]\d{3}$/.test(year) ? '' : 'Введите год четырьмя цифрами от 1000 до 9999',
+      comment: validateComment(comment),
+      'movie-query': validateTitle(title),
+      category: validateCategory(category),
+      year: validateYear(year, document.querySelector('#year').validity?.badInput),
       duration: /^[1-9]\d{0,3}$/.test(rawDuration) ? '' : 'Введите целое число от 1 до 9999',
     };
     for (const id of validatedFields) setFieldError(id, errors[id]);
