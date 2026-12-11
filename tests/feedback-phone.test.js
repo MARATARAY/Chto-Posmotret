@@ -10,7 +10,9 @@ function feedback() {
   const app = boot();
   for (const id of fields) app.document.querySelector(`#${id}`);
   const form = app.ids['#feedback-form'];
-  app.ids['#feedback-phone-error'].hidden = true;
+  for (const id of ['name', 'email', 'phone']) app.document.querySelector(`#feedback-${id}-error`).hidden = true;
+  app.ids['#feedback-name'].value = 'Анна';
+  app.ids['#feedback-email'].value = 'anna@example.com';
   form.reset = () => {
     form.resets = (form.resets || 0) + 1;
     for (const id of fields) app.ids[`#${id}`].value = '';
@@ -22,7 +24,7 @@ for (const value of ['87011234567', '+7 (701) 123-45-67', '+ 7 (701) 123 45',
   '+ 7 (ХХХ) ХХХ ХХ ХХ', '+ 7 (701)  123 45 67', '+ 7 (７01) 123 45 67',
   '+ 7 (701) 123 45 678', '+ 7 (701) 123 45 67\nлишнее']) {
   const app = feedback();
-  for (const id of fields) app.ids[`#${id}`].value = 'Черновик';
+  for (const id of ['feedback-name', 'feedback-message']) app.ids[`#${id}`].value = 'Черновик';
   const phone = app.ids['#feedback-phone'];
   phone.value = value;
   app.ids['#feedback-status'].textContent = 'Спасибо, сообщение получено';
@@ -47,7 +49,7 @@ for (const value of ['87011234567', '+7 (701) 123-45-67', '+ 7 (701) 123 45',
 }
 for (const value of ['', '   ', '+ 7 (701) 123 45 67', '  + 7 (701) 123 45 67  ']) {
   const app = feedback();
-  for (const id of fields) app.ids[`#${id}`].value = 'Черновик';
+  for (const id of ['feedback-name', 'feedback-message']) app.ids[`#${id}`].value = 'Черновик';
   app.ids['#feedback-phone'].value = value;
   const before = JSON.stringify([...app.store]);
   app.ids['#feedback-form'].handlers.submit({ preventDefault() {} });
